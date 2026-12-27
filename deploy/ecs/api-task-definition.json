@@ -1,0 +1,68 @@
+{
+  "family": "bikeup-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::123456789012:role/bikeup-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/bikeup-api-task",
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "123456789012.dkr.ecr.us-west-2.amazonaws.com/bikeup-api:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "grpc",
+          "containerPort": 9090,
+          "protocol": "tcp",
+          "appProtocol": "grpc"
+        }
+      ],
+      "environment": [
+        { "name": "GRPC_ADDR", "value": ":9090" },
+        { "name": "GOOGLE_DEV_MODE", "value": "0" },
+        { "name": "MIGRATE_ON_START", "value": "0" },
+        { "name": "MIGRATIONS_PATH", "value": "/app/migrations" },
+        { "name": "JWT_TTL_HOURS", "value": "2160" },
+        { "name": "LOG_LEVEL", "value": "info" },
+        { "name": "LOG_FORMAT", "value": "json" },
+        { "name": "SERVICE_NAME", "value": "bikeup-api" }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:123456789012:secret:bikeup/database-url"
+        },
+        {
+          "name": "JWT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:123456789012:secret:bikeup/jwt-secret"
+        },
+        {
+          "name": "GOOGLE_CLIENT_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:123456789012:secret:bikeup/google-client-id"
+        }
+      ],
+      "healthCheck": {
+        "command": ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=:9090"],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/bikeup-api",
+          "awslogs-region": "us-west-2",
+          "awslogs-stream-prefix": "api",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

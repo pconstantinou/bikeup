@@ -1,0 +1,42 @@
+{
+  "family": "bikeup-migrate",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::123456789012:role/bikeup-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/bikeup-api-task",
+  "containerDefinitions": [
+    {
+      "name": "migrate",
+      "image": "123456789012.dkr.ecr.us-west-2.amazonaws.com/bikeup-api:latest",
+      "essential": true,
+      "command": ["bikeup-migrate", "up"],
+      "environment": [
+        { "name": "MIGRATIONS_PATH", "value": "/app/migrations" },
+        { "name": "LOG_LEVEL", "value": "info" },
+        { "name": "LOG_FORMAT", "value": "json" },
+        { "name": "SERVICE_NAME", "value": "bikeup-migrate" }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:123456789012:secret:bikeup/database-url"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/bikeup-migrate",
+          "awslogs-region": "us-west-2",
+          "awslogs-stream-prefix": "migrate",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

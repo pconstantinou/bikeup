@@ -1,0 +1,33 @@
+# Binaries
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Go
+/vendor/
+
+# Node
+web/node_modules/
+web/.next/
+web/out/
+web/playwright-report/
+web/test-results/
+
+# Env and secrets
+.env
+.env.local
+*.pem
+
+# OS
+.DS_Store
+
+# Coverage
+coverage.out
+coverage.html
+web/coverage/
+
+# IDE
+.idea/
+.vscode/

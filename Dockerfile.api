@@ -1,0 +1,36 @@
+FROM golang:1.26-alpine AS build
+WORKDIR /src
+RUN apk add --no-cache git
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /out/bikeup-api ./cmd/api
+RUN CGO_ENABLED=0 go build -o /out/bikeup-migrate ./cmd/migrate
+
+FROM alpine:3.21
+ARG GRPC_HEALTH_PROBE_VERSION=v0.4.65
+RUN apk add --no-cache ca-certificates wget \
+  && ARCH="$(uname -m)" \
+  && case "${ARCH}" in \
+       x86_64) ARCH=amd64; SUM=8ead5bb481af9ae94f809dca53b1f3eed3e5ffd43d7193eb80cc9a01bc9f21cc ;; \
+       aarch64) ARCH=arm64; SUM=565ac711945e3e027cb4edcb4e9c7f02a47187fe2c95933b8848983a0ff96a29 ;; \
+       *) echo "unsupported architecture=${ARCH}" && exit 1 ;; \
+     esac \
+  && wget -O /usr/local/bin/grpc_health_probe \
+       "https://github.com/grpc-ecosystem/grpc-health-probe/releases/download/${GRPC_HEALTH_PROBE_VERSION}/grpc_health_probe-linux-${ARCH}" \
+  && echo "${SUM}  /usr/local/bin/grpc_health_probe" | sha256sum -c - \
+  && chmod +x /usr/local/bin/grpc_health_probe \
+  && apk del wget
+WORKDIR /app
+COPY --from=build /out/bikeup-api /usr/local/bin/bikeup-api
+COPY --from=build /out/bikeup-migrate /usr/local/bin/bikeup-migrate
+COPY migrations /app/migrations
+ENV MIGRATIONS_PATH=/app/migrations
+ENV GRPC_ADDR=:9090
+ENV LOG_LEVEL=info
+ENV LOG_FORMAT=json
+ENV SERVICE_NAME=bikeup-api
+EXPOSE 9090
+HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=5 \
+  CMD ["/usr/local/bin/grpc_health_probe", "-addr=:9090"]
+CMD ["bikeup-api"]

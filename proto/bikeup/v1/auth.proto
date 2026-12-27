@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package bikeup.v1;
+
+import "bikeup/v1/common.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/const/bikeup/gen/go/bikeup/v1;bikeupv1";
+
+// AuthService issues BikeUp JWTs and returns the caller's account.
+// CreateAccount, Login, and LoginWithGoogle are public. GetAccount requires a bearer token.
+service AuthService {
+  // CreateAccount registers a rider with email and password.
+  rpc CreateAccount(CreateAccountRequest) returns (AuthSession);
+  // Login authenticates a rider with email and password.
+  rpc Login(LoginRequest) returns (AuthSession);
+  // LoginWithGoogle verifies a Google ID token and creates or links an account.
+  rpc LoginWithGoogle(LoginWithGoogleRequest) returns (AuthSession);
+  // GetAccount returns the authenticated rider's email and account creation time.
+  rpc GetAccount(GetAccountRequest) returns (User);
+}
+
+message CreateAccountRequest {
+  string email = 1 [
+    (buf.validate.field).string.email = true,
+    (buf.validate.field).string.max_len = 254
+  ];
+  // bcrypt accepts at most 72 bytes; BikeUp also requires at least 8 characters.
+  string password = 2 [
+    (buf.validate.field).string.min_len = 8,
+    (buf.validate.field).string.max_len = 72,
+    (buf.validate.field).string.pattern = "^[^\\x00-\\x1F\\x7F]+$"
+  ];
+}
+
+message LoginRequest {
+  string email = 1 [
+    (buf.validate.field).string.email = true,
+    (buf.validate.field).string.max_len = 254
+  ];
+  string password = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 72
+  ];
+}
+
+message LoginWithGoogleRequest {
+  // Accepts a Google ID token (JWT) or a local GOOGLE_DEV_MODE token of the form dev:<email>.
+  string id_token = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 8192,
+    (buf.validate.field).cel = {
+      id: "id_token.format"
+      message: "id_token must be a Google ID token or a local dev:<email> token"
+      expression: "this.matches('^dev:[A-Za-z0-9._%+\\\\-]+@[A-Za-z0-9.\\\\-]+\\\\.[A-Za-z]{2,}$') || this.matches('^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+$')"
+    }
+  ];
+}
+
+message GetAccountRequest {}

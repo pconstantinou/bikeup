@@ -1,0 +1,14 @@
+version: v2
+modules:
+  - path: proto
+    excludes:
+      - proto/grpc
+      - proto/buf
+deps:
+  - buf.build/bufbuild/protovalidate
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE

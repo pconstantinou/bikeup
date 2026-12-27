@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>BikeUp API</title>
+<style>
+body{font-family:Helvetica,Arial,sans-serif;margin:0;background:#f7f7fa;color:#242428}
+header{background:#111114;color:#fff;padding:24px}
+h1{margin:0}
+main{max-width:960px;margin:0 auto;padding:24px}
+section{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 8px 24px rgba(36,36,40,.08)}
+code{background:#f0f0f4;padding:2px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ececf0;text-align:left;padding:8px}
+.muted{color:#6d6d78}
+</style></head><body>
+<header><h1>BikeUp gRPC API</h1><p>Readable reference generated from proto files.</p></header>
+<main>
+<p>Authenticated RPCs require <code>Authorization: Bearer &lt;jwt&gt;</code>. Public RPCs are CreateAccount, Login, and LoginWithGoogle. GetAccount requires a bearer token.</p>
+
+<section><h2>AuthService</h2><p class='muted'>AuthService issues BikeUp JWTs and returns the caller&#x27;s account. CreateAccount, Login, and LoginWithGoogle are public. GetAccount requires a bearer token.</p>
+<h3>CreateAccount</h3><p>CreateAccount registers a rider with email and password.</p><p><code>CreateAccountRequest</code> → <code>AuthSession</code></p>
+<h3>Login</h3><p>Login authenticates a rider with email and password.</p><p><code>LoginRequest</code> → <code>AuthSession</code></p>
+<h3>LoginWithGoogle</h3><p>LoginWithGoogle verifies a Google ID token and creates or links an account.</p><p><code>LoginWithGoogleRequest</code> → <code>AuthSession</code></p>
+<h3>GetAccount</h3><p>GetAccount returns the authenticated rider&#x27;s email and account creation time.</p><p><code>GetAccountRequest</code> → <code>User</code></p>
+</section>
+<section><h2>BikeService</h2><p class='muted'>BikeService manages bikes, mileage, and maintenance history. Every RPC requires Authorization: Bearer &lt;jwt&gt;.</p>
+<h3>CreateBike</h3><p>CreateBike registers a bike for the authenticated rider.</p><p><code>CreateBikeRequest</code> → <code>Bike</code></p>
+<h3>UpdateMileage</h3><p>UpdateMileage sets the bike odometer in miles.</p><p><code>UpdateMileageRequest</code> → <code>Bike</code></p>
+<h3>UpdateBike</h3><p>UpdateBike changes the bike name and brand/model.</p><p><code>UpdateBikeRequest</code> → <code>Bike</code></p>
+<h3>ListBikes</h3><p>ListBikes returns the authenticated rider&#x27;s bikes.</p><p><code>ListBikesRequest</code> → <code>ListBikesResponse</code></p>
+<h3>PerformMaintenance</h3><p>PerformMaintenance records a component service event for a bike.</p><p><code>PerformMaintenanceRequest</code> → <code>MaintenanceEvent</code></p>
+<h3>ListMaintenanceHistory</h3><p>ListMaintenanceHistory returns service events for a bike, newest first.</p><p><code>ListMaintenanceHistoryRequest</code> → <code>ListMaintenanceHistoryResponse</code></p>
+<h3>ListUpcomingMaintenanceForBike</h3><p>ListUpcomingMaintenanceForBike derives due and upcoming work from catalog intervals and history.</p><p><code>ListUpcomingMaintenanceForBikeRequest</code> → <code>ListUpcomingMaintenanceForBikeResponse</code></p>
+</section>
+<section><h2>MaintenanceService</h2><p class='muted'>MaintenanceService manages the authenticated rider&#x27;s recommended catalog.</p>
+<h3>RecommendedMaintenance</h3><p>RecommendedMaintenance upserts a catalog interval for the caller.</p><p><code>RecommendedMaintenanceRequest</code> → <code>RecommendedMaintenanceItem</code></p>
+<h3>ListRecommendedMaintenance</h3><p>ListRecommendedMaintenance returns the authenticated rider&#x27;s catalog.</p><p><code>ListRecommendedMaintenanceRequest</code> → <code>ListRecommendedMaintenanceResponse</code></p>
+</section>
+<section><h2>Messages</h2>
+<h3>CreateAccountRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>email</code></td><td>string</td><td><code>(buf.validate.field).string.email = true, (buf.validate.field).string.max_len = 254</code></td></tr>
+<tr><td><code>password</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 8, (buf.validate.field).string.max_len = 72, (buf.validate.field).string.pattern = &quot;^[^\\x00-\\x1F\\x7F]+$&quot;</code></td></tr>
+</table>
+<h3>LoginRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>email</code></td><td>string</td><td><code>(buf.validate.field).string.email = true, (buf.validate.field).string.max_len = 254</code></td></tr>
+<tr><td><code>password</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 72</code></td></tr>
+</table>
+<h3>LoginWithGoogleRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>id_token</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 8192, (buf.validate.field).cel = { id: &quot;id_token.format&quot; message: &quot;id_token must be a Google ID token or a local dev:&lt;email&gt; token&quot; expression: &quot;this.matches(&#x27;^dev:[A-Za-z0-9._%+\\\\-]+@[A-Za-z0-9.\\\\-]+\\\\.[A-Za-z]{2,}$&#x27;) || this.matches(&#x27;^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+$&#x27;)&quot; }</code></td></tr>
+</table>
+<h3>GetAccountRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+</table>
+<h3>CreateBikeRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>name</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 80, (buf.validate.field).string.pattern = &quot;^[A-Za-z0-9][A-Za-z0-9 .,&#x27;&amp;()/+\\-]*$&quot;</code></td></tr>
+<tr><td><code>brand</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 80, (buf.validate.field).string.pattern = &quot;^[A-Za-z0-9][A-Za-z0-9 .,&#x27;&amp;()/+\\-]*$&quot;</code></td></tr>
+<tr><td><code>current_miles</code></td><td>double</td><td><code>(buf.validate.field).double.finite = true, (buf.validate.field).double.gte = 0, (buf.validate.field).double.lte = 999999999</code></td></tr>
+</table>
+<h3>UpdateMileageRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+<tr><td><code>miles</code></td><td>double</td><td><code>(buf.validate.field).double.finite = true, (buf.validate.field).double.gte = 0, (buf.validate.field).double.lte = 999999999</code></td></tr>
+</table>
+<h3>UpdateBikeRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+<tr><td><code>name</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 80, (buf.validate.field).string.pattern = &quot;^[A-Za-z0-9][A-Za-z0-9 .,&#x27;&amp;()/+\\-]*$&quot;</code></td></tr>
+<tr><td><code>brand</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 80, (buf.validate.field).string.pattern = &quot;^[A-Za-z0-9][A-Za-z0-9 .,&#x27;&amp;()/+\\-]*$&quot;</code></td></tr>
+</table>
+<h3>ListBikesRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+</table>
+<h3>ListBikesResponse</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bikes</code></td><td>repeated Bike</td><td><code>—</code></td></tr>
+</table>
+<h3>PerformMaintenanceRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+<tr><td><code>miles</code></td><td>double</td><td><code>(buf.validate.field).double.finite = true, (buf.validate.field).double.gte = 0, (buf.validate.field).double.lte = 999999999</code></td></tr>
+<tr><td><code>component_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+<tr><td><code>performed_at</code></td><td>optional string</td><td><code>(buf.validate.field).string.pattern = &quot;^[0-9]{4}-[0-9]{2}-[0-9]{2}$&quot;</code></td></tr>
+</table>
+<h3>ListMaintenanceHistoryRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+</table>
+<h3>ListMaintenanceHistoryResponse</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>events</code></td><td>repeated MaintenanceEvent</td><td><code>—</code></td></tr>
+</table>
+<h3>ListUpcomingMaintenanceForBikeRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>(buf.validate.field).string.uuid = true</code></td></tr>
+</table>
+<h3>ListUpcomingMaintenanceForBikeResponse</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>items</code></td><td>repeated UpcomingMaintenanceItem</td><td><code>—</code></td></tr>
+</table>
+<h3>User</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>email</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>created_at</code></td><td>string</td><td><code>—</code></td></tr>
+</table>
+<h3>AuthSession</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>token</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>user</code></td><td>User</td><td><code>—</code></td></tr>
+</table>
+<h3>Bike</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>name</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>brand</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>current_miles</code></td><td>double</td><td><code>—</code></td></tr>
+</table>
+<h3>RecommendedMaintenanceItem</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>component</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>miles_frequency</code></td><td>double</td><td><code>—</code></td></tr>
+</table>
+<h3>MaintenanceEvent</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>bike_id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>component_id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>component</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>miles</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>performed_at</code></td><td>optional string</td><td><code>—</code></td></tr>
+<tr><td><code>next_service_miles</code></td><td>double</td><td><code>—</code></td></tr>
+</table>
+<h3>UpcomingMaintenanceItem</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>component_id</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>component</code></td><td>string</td><td><code>—</code></td></tr>
+<tr><td><code>miles_frequency</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>last_service_miles</code></td><td>optional double</td><td><code>—</code></td></tr>
+<tr><td><code>next_service_miles</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>current_miles</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>miles_remaining</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>amount_overdue</code></td><td>double</td><td><code>—</code></td></tr>
+<tr><td><code>due</code></td><td>bool</td><td><code>—</code></td></tr>
+</table>
+<h3>RecommendedMaintenanceRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>component</code></td><td>string</td><td><code>(buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 60, (buf.validate.field).string.pattern = &quot;^[A-Za-z0-9][A-Za-z0-9 &#x27;\\-/]*$&quot;</code></td></tr>
+<tr><td><code>miles_frequency</code></td><td>double</td><td><code>(buf.validate.field).double.finite = true, (buf.validate.field).double.gte = 0.1, (buf.validate.field).double.lte = 999999999</code></td></tr>
+</table>
+<h3>ListRecommendedMaintenanceRequest</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+</table>
+<h3>ListRecommendedMaintenanceResponse</h3><table><tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+<tr><td><code>items</code></td><td>repeated RecommendedMaintenanceItem</td><td><code>—</code></td></tr>
+</table>
+</section></main></body></html>

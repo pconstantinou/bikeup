@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bikeup
+      POSTGRES_PASSWORD: bikeup
+      POSTGRES_DB: bikeup
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bikeup -d bikeup"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - bikeup-pg:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      DATABASE_URL: postgres://bikeup:bikeup@postgres:5432/bikeup?sslmode=disable
+      JWT_SECRET: local-dev-secret-change-me
+      JWT_TTL_HOURS: "2160"
+      GRPC_ADDR: :9090
+      GOOGLE_DEV_MODE: "1"
+      MIGRATE_ON_START: "1"
+      LOG_LEVEL: debug
+      LOG_FORMAT: json
+      SERVICE_NAME: bikeup-api
+    ports:
+      - "9090:9090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/grpc_health_probe", "-addr=:9090"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      GRPC_ADDR: api:9090
+      PROTO_DIR: /proto
+      LOG_LEVEL: debug
+      SERVICE_NAME: bikeup-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  bikeup-pg:

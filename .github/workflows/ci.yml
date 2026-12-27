@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bikeup
+          POSTGRES_PASSWORD: bikeup
+          POSTGRES_DB: bikeup
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bikeup -d bikeup"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://bikeup:bikeup@127.0.0.1:5432/bikeup?sslmode=disable
+      JWT_SECRET: ci-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install migrate
+        run: go install -tags 'pgx5' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+      - name: Install sqlc
+        run: go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+      - name: Check sqlc generated code
+        run: |
+          sqlc generate
+          git diff --exit-code -- internal/store/db
+      - name: Unit tests
+        run: go test ./internal/auth ./internal/maintenance ./internal/seed ./internal/rpcvalidate ./internal/logging ./internal/config
+      - name: Integration tests
+        run: go test ./internal/service -count=1
+      - name: Web unit tests
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+  api-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate readable API docs
+        run: |
+          chmod +x scripts/generate-api-docs.sh
+          ./scripts/generate-api-docs.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bikeup-api-docs
+          path: docs/api-html
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f Dockerfile.api -t bikeup-api:${{ github.sha }} .
+      - name: Build web image
+        run: docker build -f Dockerfile.web -t bikeup-web:${{ github.sha }} .

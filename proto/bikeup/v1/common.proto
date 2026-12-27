@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package bikeup.v1;
+
+option go_package = "github.com/const/bikeup/gen/go/bikeup/v1;bikeupv1";
+
+// User is the public profile returned with an auth session or GetAccount.
+message User {
+  string id = 1;
+  string email = 2;
+  // created_at is the account creation time in RFC3339.
+  string created_at = 3;
+}
+
+// AuthSession is issued after CreateAccount, Login, or LoginWithGoogle.
+message AuthSession {
+  string token = 1;
+  User user = 2;
+}
+
+// Bike is a bicycle owned by the authenticated rider.
+message Bike {
+  string id = 1;
+  string name = 2;
+  string brand = 3;
+  double current_miles = 4;
+}
+
+// RecommendedMaintenanceItem is one row in the rider's per-user catalog.
+message RecommendedMaintenanceItem {
+  string id = 1;
+  string component = 2;
+  double miles_frequency = 3;
+}
+
+// MaintenanceEvent is a recorded service on a bike component.
+message MaintenanceEvent {
+  string id = 1;
+  string bike_id = 2;
+  string component_id = 3;
+  string component = 4;
+  double miles = 5;
+  // performed_at is an optional calendar date in YYYY-MM-DD form.
+  optional string performed_at = 6;
+  double next_service_miles = 7;
+}
+
+// UpcomingMaintenanceItem is derived from the catalog, latest service, and bike odometer.
+message UpcomingMaintenanceItem {
+  string component_id = 1;
+  string component = 2;
+  double miles_frequency = 3;
+  optional double last_service_miles = 4;
+  double next_service_miles = 5;
+  double current_miles = 6;
+  double miles_remaining = 7;
+  double amount_overdue = 8;
+  bool due = 9;
+}

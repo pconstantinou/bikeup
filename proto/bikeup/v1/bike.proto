@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package bikeup.v1;
+
+import "bikeup/v1/common.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/const/bikeup/gen/go/bikeup/v1;bikeupv1";
+
+// BikeService manages bikes, mileage, and maintenance history.
+// Every RPC requires Authorization: Bearer <jwt>.
+service BikeService {
+  // CreateBike registers a bike for the authenticated rider.
+  rpc CreateBike(CreateBikeRequest) returns (Bike);
+  // UpdateMileage sets the bike odometer in miles.
+  rpc UpdateMileage(UpdateMileageRequest) returns (Bike);
+  // UpdateBike changes the bike name and brand/model.
+  rpc UpdateBike(UpdateBikeRequest) returns (Bike);
+  // ListBikes returns the authenticated rider's bikes.
+  rpc ListBikes(ListBikesRequest) returns (ListBikesResponse);
+  // PerformMaintenance records a component service event for a bike.
+  rpc PerformMaintenance(PerformMaintenanceRequest) returns (MaintenanceEvent);
+  // ListMaintenanceHistory returns service events for a bike, newest first.
+  rpc ListMaintenanceHistory(ListMaintenanceHistoryRequest) returns (ListMaintenanceHistoryResponse);
+  // ListUpcomingMaintenanceForBike derives due and upcoming work from catalog intervals and history.
+  rpc ListUpcomingMaintenanceForBike(ListUpcomingMaintenanceForBikeRequest) returns (ListUpcomingMaintenanceForBikeResponse);
+}
+
+message CreateBikeRequest {
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 80,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9][A-Za-z0-9 .,'&()/+\\-]*$"
+  ];
+  string brand = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 80,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9][A-Za-z0-9 .,'&()/+\\-]*$"
+  ];
+  double current_miles = 3 [
+    (buf.validate.field).double.finite = true,
+    (buf.validate.field).double.gte = 0,
+    (buf.validate.field).double.lte = 999999999
+  ];
+}
+
+message UpdateMileageRequest {
+  string bike_id = 1 [(buf.validate.field).string.uuid = true];
+  double miles = 2 [
+    (buf.validate.field).double.finite = true,
+    (buf.validate.field).double.gte = 0,
+    (buf.validate.field).double.lte = 999999999
+  ];
+}
+
+message UpdateBikeRequest {
+  string bike_id = 1 [(buf.validate.field).string.uuid = true];
+  string name = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 80,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9][A-Za-z0-9 .,'&()/+\\-]*$"
+  ];
+  string brand = 3 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 80,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9][A-Za-z0-9 .,'&()/+\\-]*$"
+  ];
+}
+
+message ListBikesRequest {}
+
+message ListBikesResponse {
+  repeated Bike bikes = 1;
+}
+
+message PerformMaintenanceRequest {
+  string bike_id = 1 [(buf.validate.field).string.uuid = true];
+  double miles = 2 [
+    (buf.validate.field).double.finite = true,
+    (buf.validate.field).double.gte = 0,
+    (buf.validate.field).double.lte = 999999999
+  ];
+  string component_id = 3 [(buf.validate.field).string.uuid = true];
+  optional string performed_at = 4 [
+    (buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  ];
+}
+
+message ListMaintenanceHistoryRequest {
+  string bike_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message ListMaintenanceHistoryResponse {
+  repeated MaintenanceEvent events = 1;
+}
+
+message ListUpcomingMaintenanceForBikeRequest {
+  string bike_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message ListUpcomingMaintenanceForBikeResponse {
+  repeated UpcomingMaintenanceItem items = 1;
+}

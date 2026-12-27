@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package bikeup.v1;
+
+import "bikeup/v1/common.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "github.com/const/bikeup/gen/go/bikeup/v1;bikeupv1";
+
+// MaintenanceService manages the authenticated rider's recommended catalog.
+service MaintenanceService {
+  // RecommendedMaintenance upserts a catalog interval for the caller.
+  rpc RecommendedMaintenance(RecommendedMaintenanceRequest) returns (RecommendedMaintenanceItem);
+  // ListRecommendedMaintenance returns the authenticated rider's catalog.
+  rpc ListRecommendedMaintenance(ListRecommendedMaintenanceRequest) returns (ListRecommendedMaintenanceResponse);
+}
+
+message RecommendedMaintenanceRequest {
+  string component = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 60,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9][A-Za-z0-9 '\\-/]*$"
+  ];
+  double miles_frequency = 2 [
+    (buf.validate.field).double.finite = true,
+    (buf.validate.field).double.gte = 0.1,
+    (buf.validate.field).double.lte = 999999999
+  ];
+}
+
+message ListRecommendedMaintenanceRequest {}
+
+message ListRecommendedMaintenanceResponse {
+  repeated RecommendedMaintenanceItem items = 1;
+}

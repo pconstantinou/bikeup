@@ -1,0 +1,37 @@
+{
+  "cluster": "bikeup",
+  "serviceName": "bikeup-web",
+  "taskDefinition": "bikeup-web",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "platformVersion": "LATEST",
+  "schedulingStrategy": "REPLICA",
+  "deploymentConfiguration": {
+    "minimumHealthyPercent": 100,
+    "maximumPercent": 200,
+    "deploymentCircuitBreaker": {
+      "enable": true,
+      "rollback": true
+    }
+  },
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": ["subnet-private-a", "subnet-private-b"],
+      "securityGroups": ["sg-bikeup-web"],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "loadBalancers": [
+    {
+      "targetGroupArn": "arn:aws:elasticloadbalancing:us-west-2:123456789012:targetgroup/bikeup-web/abcdef",
+      "containerName": "web",
+      "containerPort": 3000
+    }
+  ],
+  "serviceConnectConfiguration": {
+    "enabled": true,
+    "namespace": "bikeup.local"
+  },
+  "healthCheckGracePeriodSeconds": 45,
+  "enableExecuteCommand": false
+}

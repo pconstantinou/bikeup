@@ -1,0 +1,42 @@
+{
+  "cluster": "bikeup",
+  "serviceName": "bikeup-api",
+  "taskDefinition": "bikeup-api",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "platformVersion": "LATEST",
+  "schedulingStrategy": "REPLICA",
+  "deploymentConfiguration": {
+    "minimumHealthyPercent": 100,
+    "maximumPercent": 200,
+    "deploymentCircuitBreaker": {
+      "enable": true,
+      "rollback": true
+    }
+  },
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": ["subnet-private-a", "subnet-private-b"],
+      "securityGroups": ["sg-bikeup-api"],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "serviceConnectConfiguration": {
+    "enabled": true,
+    "namespace": "bikeup.local",
+    "services": [
+      {
+        "portName": "grpc",
+        "discoveryName": "api",
+        "clientAliases": [
+          {
+            "port": 9090,
+            "dnsName": "api.bikeup.local"
+          }
+        ]
+      }
+    ]
+  },
+  "healthCheckGracePeriodSeconds": 30,
+  "enableExecuteCommand": false
+}
