@@ -35,7 +35,7 @@ jobs:
       - name: Install migrate
         run: go install -tags 'pgx5' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
       - name: Install sqlc
-        run: go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+        run: go install tool
       - name: Check sqlc generated code
         run: |
           sqlc generate
